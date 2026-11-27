@@ -12,7 +12,9 @@
     "lint": "oxlint",
     "test:smoke": "node scripts/smoke.mjs",
     "test:api": "npm --prefix api-tests test",
-    "test:e2e": "npm --prefix e2e test"
+    "test:e2e": "npm --prefix e2e test",
+    "test:load": "npm --prefix load-tests test",
+    "test:load:quick": "npm --prefix load-tests run test:quick"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",

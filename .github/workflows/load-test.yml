@@ -1,0 +1,54 @@
+name: Load test
+
+# Runs against the dedicated TEST database only (never production). Needs one repository secret:
+#   TEST_DATABASE_URL  - connection string of the test database (Settings -> Secrets and variables -> Actions)
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Seconds per scenario
+        default: '20'
+      connections:
+        description: Concurrent connections per read scenario
+        default: '10'
+  schedule:
+    - cron: '0 3 * * 1' # Mondays 03:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test # one run at a time: they share one test database
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            load-tests/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix load-tests
+      - name: Run load test
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          LOAD_DURATION: ${{ inputs.duration || '20' }}
+          LOAD_CONNECTIONS: ${{ inputs.connections || '10' }}
+        run: npm run test:load
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f load-tests/results/latest.md ]; then cat load-tests/results/latest.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: load-test-results
+          path: load-tests/results/
+          if-no-files-found: ignore

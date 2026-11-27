@@ -47,3 +47,14 @@ denied/failed attempts; sensitive actions (deletes, user/role changes, payments)
 
 The audit table has no PII beyond staff/student emails, IPs and the allow-listed changed values (`role`, `active`, `amount`, ...).
 Request bodies and passwords are never stored.
+
+## Load testing
+
+`npm run test:load` (about 3 minutes) or `npm run test:load:quick` (5 s per scenario) runs `load-tests/run.mjs` with autocannon.
+
+- **Safe by construction:** needs `TEST_DATABASE_URL` (env, `load-tests/.env.load`, or `api-tests/.env.api`) and refuses to run if it matches the app's own database. It applies the schema, starts its own server on port 3300 with `NODE_ENV=test` (auth rate limits off, telemetry off), provisions a teacher and a student through the admin API, and never touches production.
+- **Scenarios:** health (DB ping), SPA shell, anonymous 401 path, student/teacher/admin read mixes, and admin writes (announcements, which also exercises the audit insert).
+- **Gate:** exits non-zero if p99 > `LOAD_MAX_P99_MS` (3000) or more than `LOAD_MAX_ERROR_RATE` (1%) of responses are unexpected. Tunables: `LOAD_DURATION`, `LOAD_CONNECTIONS`, `LOAD_WRITE_CONNECTIONS`.
+- **Results:** `load-tests/results/latest.{md,json}` (gitignored). Reference runs are kept in `docs/load-test-results.md`.
+- **Automatic:** `.github/workflows/load-test.yml` runs it every Monday 03:00 UTC and on demand (Actions -> Load test -> Run workflow). Add the repository secret `TEST_DATABASE_URL`. Results appear in the run summary and as an artifact.
+- **Read the numbers carefully:** database-bound throughput is capped by `pool size (10) / round-trip time`. From a developer machine to Aiven the round trip is about 230 ms, so about 44 req/s is the ceiling for any DB-touching endpoint regardless of code quality. Compare runs from the same place.
