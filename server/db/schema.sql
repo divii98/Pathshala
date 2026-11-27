@@ -162,3 +162,38 @@ CREATE TABLE IF NOT EXISTS announcements (
 );
 CREATE INDEX IF NOT EXISTS attendance_class_date_idx ON attendance(class_id, date);
 CREATE INDEX IF NOT EXISTS students_class_idx ON students(class_id);
+
+-- Audit trail: who did what, when, from where. Append-only (enforced by trigger below).
+-- No FK on actor_id on purpose: the record must outlive deleted users.
+CREATE TABLE IF NOT EXISTS audit_events (
+  id bigserial PRIMARY KEY,
+  at timestamptz NOT NULL DEFAULT now(),
+  actor_id text,
+  actor_role text,
+  actor_email text,
+  action text NOT NULL,
+  entity text,
+  entity_id text,
+  status smallint NOT NULL DEFAULT 0,
+  outcome text NOT NULL CHECK (outcome IN ('success','denied','error')),
+  ip text,
+  user_agent text,
+  request_id text,
+  trace_id text,
+  details jsonb
+);
+CREATE INDEX IF NOT EXISTS audit_events_at_idx ON audit_events(at DESC);
+CREATE INDEX IF NOT EXISTS audit_events_actor_idx ON audit_events(actor_id, at DESC);
+CREATE OR REPLACE FUNCTION audit_events_immutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'audit_events is append-only';
+END;
+$$ LANGUAGE plpgsql;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'audit_events_immutable') THEN
+    CREATE TRIGGER audit_events_immutable BEFORE UPDATE OR DELETE ON audit_events
+      FOR EACH ROW EXECUTE FUNCTION audit_events_immutable();
+  END IF;
+END
+$$;

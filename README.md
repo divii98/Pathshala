@@ -55,6 +55,12 @@ There is **no public sign-up** (blocked in `server/index.js`). Admins create acc
 | `CURRENCY` | optional | Stripe currency code, default `inr` |
 | `SMTP_HOST/PORT/USER/PASS`, `MAIL_FROM` | optional | Email for new accounts and announcements. Without it, emails are logged and skipped |
 
+## Observability, uptime and audit
+
+- **Tracing/metrics (Grafana Cloud free tier):** set `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS` (see `.env.example`). Unset = disabled. Set `OTEL_ENV=local` on dev machines so they don't mix with production data.
+- **Uptime:** point a free monitor (UptimeRobot, Better Stack or Grafana Synthetic Monitoring) at `https://<your-host>/api/health`. It returns 503 when the database is unreachable.
+- **Audit log:** every state-changing request (success, denied or server error) plus sign-ins is recorded in the append-only `audit_events` table. Admins read it at `GET /api/audit` (filters: `actorId`, `entity`, `entityId`, `outcome`, `from`, `to`; paging: `before`, `limit`). Run `npm run db:setup` to create the table.
+
 ## Not included
 
 Deployment/hosting/CI, multi-school tenancy, file uploads (assignment submissions are text), SMS/WhatsApp, report-card PDFs.

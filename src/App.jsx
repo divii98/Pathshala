@@ -12,6 +12,7 @@ import Grades from './pages/Grades'
 import Assignments from './pages/Assignments'
 import Fees from './pages/Fees'
 import Announcements from './pages/Announcements'
+import Audit from './pages/Audit'
 
 function Protected({ roles, children }) {
   const { signedIn, role, loading, meError } = useApp()
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="grades" element={<Protected roles={['teacher', 'student', 'parent']}><Grades /></Protected>} />
         <Route path="assignments" element={<Protected roles={['teacher', 'student', 'parent']}><Assignments /></Protected>} />
         <Route path="fees" element={<Protected roles={['admin', 'student', 'parent']}><Fees /></Protected>} />
+        <Route path="audit" element={<Protected roles={['admin']}><Audit /></Protected>} />
         <Route path="announcements" element={<Announcements />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

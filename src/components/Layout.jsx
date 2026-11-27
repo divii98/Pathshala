@@ -3,7 +3,7 @@ import { useApp } from '../lib/app-context'
 import { signOut } from '../lib/auth-client'
 
 const NAV = {
-  admin: [['/', 'Dashboard'], ['/users', 'Users'], ['/academics', 'Classes & Subjects'], ['/timetable', 'Timetable'], ['/attendance', 'Attendance'], ['/fees', 'Fees'], ['/announcements', 'Announcements']],
+  admin: [['/', 'Dashboard'], ['/users', 'Users'], ['/academics', 'Classes & Subjects'], ['/timetable', 'Timetable'], ['/attendance', 'Attendance'], ['/fees', 'Fees'], ['/announcements', 'Announcements'], ['/audit', 'Audit log']],
   teacher: [['/', 'Dashboard'], ['/attendance', 'Attendance'], ['/grades', 'Gradebook'], ['/assignments', 'Assignments'], ['/timetable', 'My Timetable'], ['/announcements', 'Announcements']],
   student: [['/', 'Dashboard'], ['/attendance', 'Attendance'], ['/grades', 'Grades'], ['/assignments', 'Assignments'], ['/timetable', 'Timetable'], ['/fees', 'Fees'], ['/announcements', 'Announcements']],
   parent: [['/', 'Dashboard'], ['/attendance', 'Attendance'], ['/grades', 'Grades'], ['/assignments', 'Assignments'], ['/timetable', 'Timetable'], ['/fees', 'Fees'], ['/announcements', 'Announcements']],

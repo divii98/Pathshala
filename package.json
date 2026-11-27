@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server/index.js",
+    "dev": "node --import ./server/telemetry.js server/index.js",
     "build": "vite build",
-    "start": "cross-env NODE_ENV=production node server/index.js",
+    "start": "cross-env NODE_ENV=production node --import ./server/telemetry.js server/index.js",
     "db:setup": "node server/db/migrate.js",
     "db:demo": "node server/db/demo.js",
     "lint": "oxlint",
@@ -15,6 +15,14 @@
     "test:e2e": "npm --prefix e2e test"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "^0.301.2",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.301.2",
+    "@opentelemetry/instrumentation-express": "^0.73.0",
+    "@opentelemetry/instrumentation-http": "^0.301.2",
+    "@opentelemetry/instrumentation-pg": "^0.78.0",
+    "@opentelemetry/sdk-metrics": "^3.1.1",
+    "@opentelemetry/sdk-node": "^0.301.2",
     "better-auth": "^1.7.28",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
